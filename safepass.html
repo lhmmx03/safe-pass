@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barangay Incident Reporting & Monitoring</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js Library for scannable QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-lg">
+          BR
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Barangay Incident Portal</h1>
+          <p class="text-xs text-slate-400">Community Safety & Violation Reporting</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2">
+        <button id="btn-nav-form" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-500 transition">
+          Report Form
+        </button>
+        <button id="btn-nav-dashboard" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+          Barangay Dashboard
+        </button>
+        <button id="btn-open-qr" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30 transition">
+          QR Code
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: USER REPORT FORM ==================== -->
+    <section id="view-form" class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+            Public Incident Report
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Submit a Violation Report</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Fill out the details below. Your location is automatically captured and sent to the Barangay Dashboard.
+          </p>
+        </div>
+
+        <!-- Submission Confirmation Banner -->
+        <div id="submit-confirmation" class="hidden mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-semibold text-sm">Report Submitted Successfully!</p>
+              <p id="confirmation-details" class="text-xs text-emerald-700 mt-0.5"></p>
+            </div>
+            <button id="btn-go-dashboard" type="button"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500 transition shrink-0">
+              View in Barangay Dashboard
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Error Banner -->
+        <div id="form-error" class="hidden mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium"></div>
+
+        <form id="incident-form" class="space-y-5">
+          <!-- Optional Name -->
+          <div>
+            <label for="reporter-name" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Name <span class="text-slate-400 font-normal">(Optional)</span>
+            </label>
+            <input id="reporter-name" type="text" placeholder="Leave blank to submit as Anonymous"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          </div>
+
+          <!-- Date and Time -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="incident-date" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Date <span class="text-rose-500">*</span>
+              </label>
+              <input id="incident-date" type="date" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+            </div>
+            <div>
+              <label for="incident-time" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Time <span class="text-rose-500">*</span>
+              </label>
+              <input id="incident-time" type="time" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+            </div>
+          </div>
+
+          <!-- Location of Purok -->
+          <div>
+            <label for="incident-purok" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Location of Purok <span class="text-rose-500">*</span>
+            </label>
+            <select id="incident-purok" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+              <option value="" disabled selected>Select Purok</option>
+              <option value="Purok 1">Purok 1</option>
+              <option value="Purok 2">Purok 2</option>
+              <option value="Purok 3">Purok 3</option>
+              <option value="Purok 4">Purok 4</option>
+              <option value="Purok 5">Purok 5</option>
+              <option value="Purok 6">Purok 6</option>
+              <option value="Purok 7">Purok 7</option>
+              <option value="Purok 8">Purok 8</option>
+              <option value="Purok 9">Purok 9</option>
+              <option value="Purok 10">Purok 10</option>
+              <option value="Other / Near Barangay Hall">Other / Near Barangay Hall</option>
+            </select>
+          </div>
+
+          <!-- Violation Dropdown (Bullying or Vape) -->
+          <div>
+            <label for="incident-violation" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Violation <span class="text-rose-500">*</span>
+            </label>
+            <select id="incident-violation" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+              <option value="" disabled selected>Select violation type</option>
+              <option value="Bullying">Bullying</option>
+              <option value="Vape">Vape</option>
+            </select>
+          </div>
+
+          <!-- Automatic GPS Location Box -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Automatic GPS Location</span>
+              <button id="btn-refresh-gps" type="button"
+                class="text-xs font-medium text-emerald-700 hover:text-emerald-600 underline">
+                Refresh GPS
+              </button>
+            </div>
+            <p id="gps-status-text" class="text-xs text-slate-500">Detecting your current location...</p>
+          </div>
+
+          <!-- Submit Button -->
+          <button id="btn-submit-report" type="submit"
+            class="w-full py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+            Submit Report
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: BARANGAY DASHBOARD ==================== -->
+    <section id="view-dashboard" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Barangay Incident Dashboard</h2>
+          <p class="text-sm text-slate-500">Monitor incoming reports in order, update status, and record action remarks.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-sort-order" type="button"
+            class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 transition shadow-sm">
+            Order: #1 First (Oldest)
+          </button>
+          <button id="btn-logout" type="button"
+            class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-medium text-rose-700 hover:bg-rose-100 transition shadow-sm">
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Reports</p>
+          <p id="stat-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Bullying</p>
+          <p id="stat-bullying" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Vape</p>
+          <p id="stat-vape" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Pending / Solved</p>
+          <p id="stat-status" class="text-2xl font-bold text-emerald-700 mt-1">0 / 0</p>
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-wrap items-center gap-3">
+        <div class="flex-1 min-w-[150px]">
+          <label for="filter-violation" class="block text-xs font-medium text-slate-600 mb-1">Violation</label>
+          <select id="filter-violation"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">All Violations</option>
+            <option value="Bullying">Bullying</option>
+            <option value="Vape">Vape</option>
+          </select>
+        </div>
+
+        <div class="flex-1 min-w-[150px]">
+          <label for="filter-purok" class="block text-xs font-medium text-slate-600 mb-1">Purok</label>
+          <select id="filter-purok"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">All Puroks</option>
+            <option value="Purok 1">Purok 1</option>
+            <option value="Purok 2">Purok 2</option>
+            <option value="Purok 3">Purok 3</option>
+            <option value="Purok 4">Purok 4</option>
+            <option value="Purok 5">Purok 5</option>
+            <option value="Purok 6">Purok 6</option>
+            <option value="Purok 7">Purok 7</option>
+            <option value="Purok 8">Purok 8</option>
+            <option value="Purok 9">Purok 9</option>
+            <option value="Purok 10">Purok 10</option>
+            <option value="Other / Near Barangay Hall">Other / Near Barangay Hall</option>
+          </select>
+        </div>
+
+        <div class="flex-1 min-w-[150px]">
+          <label for="filter-status" class="block text-xs font-medium text-slate-600 mb-1">Action Status</label>
+          <select id="filter-status"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Solved">Solved</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Reports List Container -->
+      <div id="reports-list" class="space-y-4"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl p-10 border border-slate-200/80 text-center">
+        <p class="text-slate-600 font-medium text-sm sm:text-base">No incident reports found.</p>
+        <p class="text-slate-400 text-xs sm:text-sm mt-1">Submitted reports will appear here in sequential order.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== QR CODE MODAL ==================== -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Scan to Report</h3>
+        <button id="btn-close-qr" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">
+        Scanning this QR code opens the Barangay Incident Report Form directly.
+      </p>
+      <div id="qr-code-container" class="flex justify-center py-2"></div>
+      <p id="qr-url-display" class="text-[11px] text-slate-400 break-all bg-slate-50 p-2 rounded-lg border border-slate-200"></p>
+      <button id="btn-close-qr-bottom" type="button"
+        class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== BARANGAY SIGN-IN MODAL ==================== -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-bold text-slate-900">Barangay Official Sign In</h3>
+        <button id="btn-close-login" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">
+        Sign in with your barangay account to view incident reports and manage remarks.
+      </p>
+
+      <div id="login-error" class="hidden mb-3 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+        Invalid username or password.
+      </div>
+
+      <form id="login-form" class="space-y-3">
+        <div>
+          <label for="login-username" class="block text-xs font-medium text-slate-700 mb-1">Username</label>
+          <input id="login-username" type="text" required placeholder="Enter username"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="Enter password"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition">
+          Sign In
+        </button>
+      </form>
+
+      <p class="text-[11px] text-slate-400 mt-4 text-center">
+        Demo Account: <span class="font-medium text-slate-600">barangay_admin</span> / <span class="font-medium text-slate-600">barangay2026</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // --- 1. State & Storage Configuration ---
+    const STORAGE_KEY = 'barangay_incident_reports_v1';
+    const AUTH_KEY = 'barangay_auth_session_v1';
+    const BARANGAY_CREDENTIALS = {
+      username: 'barangay_admin',
+      password: 'barangay2026'
+    };
+
+    let reports = [];
+    let currentGps = null;
+    let sortAscending = true; // true = #1 First (Oldest), false = Newest First
+    let isBarangayLoggedIn = false;
+
+    // --- 2. DOM Element References ---
+    const viewForm = document.getElementById('view-form');
+    const viewDashboard = document.getElementById('view-dashboard');
+    const btnNavForm = document.getElementById('btn-nav-form');
+    const btnNavDashboard = document.getElementById('btn-nav-dashboard');
+    const btnGoDashboard = document.getElementById('btn-go-dashboard');
+
+    const incidentForm = document.getElementById('incident-form');
+    const reporterNameInput = document.getElementById('reporter-name');
+    const incidentDateInput = document.getElementById('incident-date');
+    const incidentTimeInput = document.getElementById('incident-time');
+    const incidentPurokSelect = document.getElementById('incident-purok');
+    const incidentViolationSelect = document.getElementById('incident-violation');
+    const gpsStatusText = document.getElementById('gps-status-text');
+    const btnRefreshGps = document.getElementById('btn-refresh-gps');
+    const submitConfirmation = document.getElementById('submit-confirmation');
+    const confirmationDetails = document.getElementById('confirmation-details');
+    const formError = document.getElementById('form-error');
+
+    const reportsList = document.getElementById('reports-list');
+    const emptyState = document.getElementById('empty-state');
+    const statTotal = document.getElementById('stat-total');
+    const statBullying = document.getElementById('stat-bullying');
+    const statVape = document.getElementById('stat-vape');
+    const statStatus = document.getElementById('stat-status');
+    const filterViolation = document.getElementById('filter-violation');
+    const filterPurok = document.getElementById('filter-purok');
+    const filterStatus = document.getElementById('filter-status');
+    const btnSortOrder = document.getElementById('btn-sort-order');
+
+    const qrModal = document.getElementById('qr-modal');
+    const btnOpenQr = document.getElementById('btn-open-qr');
+    const btnCloseQr = document.getElementById('btn-close-qr');
+    const btnCloseQrBottom = document.getElementById('btn-close-qr-bottom');
+    const qrCodeContainer = document.getElementById('qr-code-container');
+    const qrUrlDisplay = document.getElementById('qr-url-display');
+
+    const loginModal = document.getElementById('login-modal');
+    const loginForm = document.getElementById('login-form');
+    const loginUsername = document.getElementById('login-username');
+    const loginPassword = document.getElementById('login-password');
+    const loginError = document.getElementById('login-error');
+    const btnCloseLogin = document.getElementById('btn-close-login');
+    const btnLogout = document.getElementById('btn-logout');
+
+    // --- 3. Storage & Auth Helpers ---
+    function loadAuthSession() {
+      try {
+        isBarangayLoggedIn = sessionStorage.getItem(AUTH_KEY) === 'true';
+      } catch (err) {
+        isBarangayLoggedIn = false;
+      }
+    }
+
+    function saveAuthSession(loggedIn) {
+      isBarangayLoggedIn = loggedIn;
+      try {
+        if (loggedIn) {
+          sessionStorage.setItem(AUTH_KEY, 'true');
+        } else {
+          sessionStorage.removeItem(AUTH_KEY);
+        }
+      } catch (err) {
+        console.error('Failed to update auth session:', err);
+      }
+    }
+
+    function loadReportsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          reports = [];
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          reports = parsed.map((item, idx) => ({
+            ...item,
+            reportNumber: typeof item.reportNumber === 'number' ? item.reportNumber : idx + 1,
+            status: item.status === 'Solved' ? 'Solved' : 'Pending',
+            remarks: Array.isArray(item.remarks) ? item.remarks : []
+          }));
+        } else {
+          reports = [];
+        }
+      } catch (err) {
+        console.error('Error loading reports:', err);
+        reports = [];
+      }
+    }
+
+    function saveReportsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      } catch (err) {
+        console.error('Error saving reports:', err);
+      }
+    }
+
+    // --- 4. Date, Time & GPS Utilities ---
+    function setDefaultDateTime() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+
+      if (incidentDateInput) incidentDateInput.value = `${yyyy}-${mm}-${dd}`;
+      if (incidentTimeInput) incidentTimeInput.value = `${hh}:${min}`;
+    }
+
+    function captureGPSLocation() {
+      if (!gpsStatusText) return;
+      gpsStatusText.textContent = 'Detecting your current location...';
+
+      if (!navigator.geolocation) {
+        currentGps = null;
+        gpsStatusText.textContent = 'Geolocation is not supported on this device/browser.';
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          currentGps = {
+            lat: Number(position.coords.latitude.toFixed(6)),
+            lng: Number(position.coords.longitude.toFixed(6)),
+            accuracy: Math.round(position.coords.accuracy)
+          };
+          gpsStatusText.textContent = `Captured: ${currentGps.lat}, ${currentGps.lng} (±${currentGps.accuracy}m)`;
+        },
+        (error) => {
+          currentGps = null;
+          gpsStatusText.textContent = `Location unavailable (${error.message || 'Permission denied'}). Purok will still be recorded.`;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    btnRefreshGps?.addEventListener('click', captureGPSLocation);
+
+    // --- 5. Navigation Switching & Barangay Authentication ---
+    function showView(viewName) {
+      if (viewName === 'dashboard') {
+        if (!isBarangayLoggedIn) {
+          if (reportsList) reportsList.innerHTML = '';
+          emptyState?.classList.add('hidden');
+          loginError?.classList.add('hidden');
+          loginModal?.classList.remove('hidden');
+          return;
+        }
+        viewForm?.classList.add('hidden');
+        viewDashboard?.classList.remove('hidden');
+        btnNavDashboard?.classList.replace('bg-slate-800', 'bg-emerald-600');
+        btnNavDashboard?.classList.replace('text-slate-200', 'text-white');
+        btnNavForm?.classList.replace('bg-emerald-600', 'bg-slate-800');
+        btnNavForm?.classList.replace('text-white', 'text-slate-200');
+        renderDashboard();
+      } else {
+        viewDashboard?.classList.add('hidden');
+        viewForm?.classList.remove('hidden');
+        btnNavForm?.classList.replace('bg-slate-800', 'bg-emerald-600');
+        btnNavForm?.classList.replace('text-slate-200', 'text-white');
+        btnNavDashboard?.classList.replace('bg-emerald-600', 'bg-slate-800');
+        btnNavDashboard?.classList.replace('text-white', 'text-slate-200');
+      }
+    }
+
+    btnNavForm?.addEventListener('click', () => showView('form'));
+    btnNavDashboard?.addEventListener('click', () => showView('dashboard'));
+    btnGoDashboard?.addEventListener('click', () => showView('dashboard'));
+
+    function closeLoginModal() {
+      loginModal?.classList.add('hidden');
+      loginForm?.reset();
+      loginError?.classList.add('hidden');
+    }
+
+    btnCloseLogin?.addEventListener('click', closeLoginModal);
+    loginModal?.addEventListener('click', (e) => {
+      if (e.target === loginModal) closeLoginModal();
+    });
+
+    loginForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = loginUsername?.value.trim();
+      const pass = loginPassword?.value || '';
+
+      if (user === BARANGAY_CREDENTIALS.username && pass === BARANGAY_CREDENTIALS.password) {
+        saveAuthSession(true);
+        closeLoginModal();
+        showView('dashboard');
+      } else {
+        loginError?.classList.remove('hidden');
+      }
+    });
+
+    btnLogout?.addEventListener('click', () => {
+      saveAuthSession(false);
+      if (reportsList) reportsList.innerHTML = '';
+      emptyState?.classList.add('hidden');
+      showView('form');
+    });
+
+    // --- 6. QR Code Modal ---
+    let qrInstance = null;
+
+    function openQrModal() {
+      const targetUrl = window.location.href;
+      if (qrUrlDisplay) qrUrlDisplay.textContent = targetUrl;
+      if (qrCodeContainer) {
+        qrCodeContainer.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          qrInstance = new QRCode(qrCodeContainer, {
+            text: targetUrl,
+            width: 180,
+            height: 180,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          qrCodeContainer.innerHTML = '<p class="text-xs text-rose-600">QR library failed to load.</p>';
+        }
+      }
+      qrModal?.classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      qrModal?.classList.add('hidden');
+    }
+
+    btnOpenQr?.addEventListener('click', openQrModal);
+    btnCloseQr?.addEventListener('click', closeQrModal);
+    btnCloseQrBottom?.addEventListener('click', closeQrModal);
+    qrModal?.addEventListener('click', (e) => {
+      if (e.target === qrModal) closeQrModal();
+    });
+
+    // --- 7. Form Submission ---
+    function showFormError(message) {
+      if (!formError) return;
+      formError.textContent = message;
+      formError.classList.remove('hidden');
+    }
+
+    function hideFormError() {
+      formError?.classList.add('hidden');
+    }
+
+    incidentForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideFormError();
+
+      const rawName = reporterNameInput?.value.trim() || '';
+      const name = rawName.length > 0 ? rawName : 'Anonymous';
+      const date = incidentDateInput?.value || '';
+      const time = incidentTimeInput?.value || '';
+      const purok = incidentPurokSelect?.value || '';
+      const violation = incidentViolationSelect?.value || '';
+
+      if (!date || !time || !purok || !violation) {
+        showFormError('Please complete all required fields (Date, Time, Purok, and Violation).');
+        return;
+      }
+
+      const maxNumber = reports.reduce((max, r) => Math.max(max, r.reportNumber || 0), 0);
+      const nextReportNumber = maxNumber + 1;
+
+      const newReport = {
+        id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        reportNumber: nextReportNumber,
+        name,
+        date,
+        time,
+        purok,
+        violation,
+        gps: currentGps ? { ...currentGps } : null,
+        submittedAt: new Date().toISOString(),
+        status: 'Pending',
+        remarks: []
+      };
+
+      reports.push(newReport);
+      saveReportsToStorage();
+
+      if (confirmationDetails) {
+        confirmationDetails.textContent = `Report #${nextReportNumber} (${violation} in ${purok}) has been logged.`;
+      }
+      submitConfirmation?.classList.remove('hidden');
+
+      if (reporterNameInput) reporterNameInput.value = '';
+      if (incidentPurokSelect) incidentPurokSelect.selectedIndex = 0;
+      if (incidentViolationSelect) incidentViolationSelect.selectedIndex = 0;
+      setDefaultDateTime();
+      captureGPSLocation();
+      renderDashboard();
+    });
+
+    // --- 8. Barangay Dashboard Rendering, Filtering & Remarks ---
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function updateStats() {
+      if (!isBarangayLoggedIn) {
+        if (statTotal) statTotal.textContent = '0';
+        if (statBullying) statBullying.textContent = '0';
+        if (statVape) statVape.textContent = '0';
+        if (statStatus) statStatus.textContent = '0 / 0';
+        return;
+      }
+
+      const total = reports.length;
+      const bullyingCount = reports.filter((r) => r.violation === 'Bullying').length;
+      const vapeCount = reports.filter((r) => r.violation === 'Vape').length;
+      const pendingCount = reports.filter((r) => r.status !== 'Solved').length;
+      const solvedCount = reports.filter((r) => r.status === 'Solved').length;
+
+      if (statTotal) statTotal.textContent = String(total);
+      if (statBullying) statBullying.textContent = String(bullyingCount);
+      if (statVape) statVape.textContent = String(vapeCount);
+      if (statStatus) statStatus.textContent = `${pendingCount} / ${solvedCount}`;
+    }
+
+    window.toggleReportStatus = function (reportId) {
+      if (!isBarangayLoggedIn) return;
+      const target = reports.find((r) => r.id === reportId);
+      if (!target) return;
+      target.status = target.status === 'Solved' ? 'Pending' : 'Solved';
+      saveReportsToStorage();
+      renderDashboard();
+    };
+
+    window.addReportRemark = function (event, reportId) {
+      event.preventDefault();
+      if (!isBarangayLoggedIn) return;
+      const input = document.getElementById(`remark-input-${reportId}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const target = reports.find((r) => r.id === reportId);
+      if (!target) return;
+
+      if (!Array.isArray(target.remarks)) target.remarks = [];
+      target.remarks.push({
+        id: `rem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        text,
+        createdAt: new Date().toLocaleString()
+      });
+
+      saveReportsToStorage();
+      renderDashboard();
+    };
+
+    function renderDashboard() {
+      updateStats();
+      if (!reportsList || !emptyState) return;
+
+      if (!isBarangayLoggedIn) {
+        reportsList.innerHTML = '';
+        emptyState.classList.add('hidden');
+        viewDashboard?.classList.add('hidden');
+        return;
+      }
+
+      const selectedViolation = filterViolation?.value || 'ALL';
+      const selectedPurok = filterPurok?.value || 'ALL';
+      const selectedStatus = filterStatus?.value || 'ALL';
+
+      let filtered = reports.filter((r) => {
+        const matchViolation = selectedViolation === 'ALL' || r.violation === selectedViolation;
+        const matchPurok = selectedPurok === 'ALL' || r.purok === selectedPurok;
+        const matchStatus = selectedStatus === 'ALL' || r.status === selectedStatus;
+        return matchViolation && matchPurok && matchStatus;
+      });
+
+      filtered.sort((a, b) => {
+        const numA = a.reportNumber || 0;
+        const numB = b.reportNumber || 0;
+        return sortAscending ? numA - numB : numB - numA;
+      });
+
+      if (filtered.length === 0) {
+        reportsList.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      reportsList.innerHTML = filtered
+        .map((report) => {
+          const isSolved = report.status === 'Solved';
+          const violationBadge =
+            report.violation === 'Bullying'
+              ? 'bg-rose-100 text-rose-800 border-rose-200'
+              : 'bg-amber-100 text-amber-800 border-amber-200';
+
+          const statusBadge = isSolved
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            : 'bg-slate-100 text-slate-700 border-slate-200';
+
+          const gpsHtml = report.gps
+            ? `<a href="https://www.google.com/maps?q=${report.gps.lat},${report.gps.lng}" target="_blank" rel="noopener noreferrer"
+                class="text-emerald-700 hover:underline font-medium">
+                ${report.gps.lat}, ${report.gps.lng} (±${report.gps.accuracy}m) ↗
+               </a>`
+            : '<span class="text-slate-400">Not captured</span>';
+
+          const remarksHtml =
+            Array.isArray(report.remarks) && report.remarks.length > 0
+              ? report.remarks
+                  .map(
+                    (rem, i) => `
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
+                      <div class="flex items-center justify-between text-[11px] text-slate-400 mb-0.5">
+                        <span class="font-semibold text-slate-600">Action #${i + 1}</span>
+                        <span>${escapeHtml(rem.createdAt || '')}</span>
+                      </div>
+                      <p class="text-slate-700">${escapeHtml(rem.text)}</p>
+                    </div>`
+                  )
+                  .join('')
+              : '<p class="text-xs text-slate-400 italic">No remarks or action notes recorded yet.</p>';
+
+          return `
+            <article class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                    #${report.reportNumber}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${violationBadge}">
+                    ${escapeHtml(report.violation)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${statusBadge}">
+                    ${escapeHtml(report.status)}
+                  </span>
+                </div>
+
+                <button type="button" onclick="toggleReportStatus('${report.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+                    isSolved
+                      ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                      : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-500'
+                  }">
+                  ${isSolved ? 'Mark as Pending' : 'Mark as Solved'}
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm bg-slate-50/80 p-3.5 rounded-xl border border-slate-100">
+                <div>
+                  <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Reporter</span>
+                  <span class="font-medium text-slate-800">${escapeHtml(report.name)}</span>
+                </div>
+                <div>
+                  <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Date & Time</span>
+                  <span class="font-medium text-slate-800">${escapeHtml(report.date)} at ${escapeHtml(report.time)}</span>
+                </div>
+                <div>
+                  <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Purok Location</span>
+                  <span class="font-medium text-slate-800">${escapeHtml(report.purok)}</span>
+                </div>
+                <div>
+                  <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">GPS Coordinates</span>
+                  <span class="font-medium">${gpsHtml}</span>
+                </div>
+              </div>
+
+              <!-- Barangay Remarks / Action History -->
+              <div class="space-y-2.5">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Barangay Remarks & Action Log
+                </h4>
+                <div class="space-y-2">${remarksHtml}</div>
+
+                <form onsubmit="addReportRemark(event, '${report.id}')" class="flex flex-col sm:flex-row gap-2 pt-1">
+                  <input id="remark-input-${report.id}" type="text" required
+                    placeholder="Add action note or follow-up remark (prevents repeating actions)..."
+                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition shrink-0">
+                    Add Remark
+                  </button>
+                </form>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    filterViolation?.addEventListener('change', renderDashboard);
+    filterPurok?.addEventListener('change', renderDashboard);
+    filterStatus?.addEventListener('change', renderDashboard);
+
+    btnSortOrder?.addEventListener('click', () => {
+      sortAscending = !sortAscending;
+      if (btnSortOrder) {
+        btnSortOrder.textContent = sortAscending
+          ? 'Order: #1 First (Oldest)'
+          : 'Order: Latest First';
+      }
+      renderDashboard();
+    });
+
+    // --- 9. Initialize Application ---
+    function initApp() {
+      loadAuthSession();
+      loadReportsFromStorage();
+      setDefaultDateTime();
+      captureGPSLocation();
+      if (isBarangayLoggedIn) {
+        showView('dashboard');
+      } else {
+        showView('form');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
