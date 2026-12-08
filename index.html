@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Barangay Shield: Safe-Pass</title>
+  <title>Barangay Shield: Safe Pass</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- QRCode.js Library for scannable QR generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,7 +26,7 @@
           BR
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">Barangay Incident Portal</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Barangay Shield: Safe Pass</h1>
           <p class="text-xs text-slate-400">Community Safety & Violation Reporting</p>
         </div>
       </div>
@@ -41,10 +39,6 @@
         <button id="btn-nav-dashboard" type="button"
           class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
           Barangay Dashboard
-        </button>
-        <button id="btn-open-qr" type="button"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30 transition">
-          QR Code
         </button>
       </nav>
     </div>
@@ -260,25 +254,6 @@
 
   </main>
 
-  <!-- ==================== QR CODE MODAL ==================== -->
-  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-center space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Scan to Report</h3>
-        <button id="btn-close-qr" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
-      </div>
-      <p class="text-xs text-slate-500">
-        Scanning this QR code opens the Barangay Incident Report Form directly.
-      </p>
-      <div id="qr-code-container" class="flex justify-center py-2"></div>
-      <p id="qr-url-display" class="text-[11px] text-slate-400 break-all bg-slate-50 p-2 rounded-lg border border-slate-200"></p>
-      <button id="btn-close-qr-bottom" type="button"
-        class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
-        Close
-      </button>
-    </div>
-  </div>
-
   <!-- ==================== BARANGAY SIGN-IN MODAL ==================== -->
   <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
@@ -361,13 +336,6 @@
     const filterPurok = document.getElementById('filter-purok');
     const filterStatus = document.getElementById('filter-status');
     const btnSortOrder = document.getElementById('btn-sort-order');
-
-    const qrModal = document.getElementById('qr-modal');
-    const btnOpenQr = document.getElementById('btn-open-qr');
-    const btnCloseQr = document.getElementById('btn-close-qr');
-    const btnCloseQrBottom = document.getElementById('btn-close-qr-bottom');
-    const qrCodeContainer = document.getElementById('qr-code-container');
-    const qrUrlDisplay = document.getElementById('qr-url-display');
 
     const loginModal = document.getElementById('login-modal');
     const loginForm = document.getElementById('login-form');
@@ -536,42 +504,7 @@
       showView('form');
     });
 
-    // --- 6. QR Code Modal ---
-    let qrInstance = null;
-
-    function openQrModal() {
-      const targetUrl = window.location.href;
-      if (qrUrlDisplay) qrUrlDisplay.textContent = targetUrl;
-      if (qrCodeContainer) {
-        qrCodeContainer.innerHTML = '';
-        if (typeof QRCode !== 'undefined') {
-          qrInstance = new QRCode(qrCodeContainer, {
-            text: targetUrl,
-            width: 180,
-            height: 180,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.H
-          });
-        } else {
-          qrCodeContainer.innerHTML = '<p class="text-xs text-rose-600">QR library failed to load.</p>';
-        }
-      }
-      qrModal?.classList.remove('hidden');
-    }
-
-    function closeQrModal() {
-      qrModal?.classList.add('hidden');
-    }
-
-    btnOpenQr?.addEventListener('click', openQrModal);
-    btnCloseQr?.addEventListener('click', closeQrModal);
-    btnCloseQrBottom?.addEventListener('click', closeQrModal);
-    qrModal?.addEventListener('click', (e) => {
-      if (e.target === qrModal) closeQrModal();
-    });
-
-    // --- 7. Form Submission ---
+    // --- 6. Form Submission ---
     function showFormError(message) {
       if (!formError) return;
       formError.textContent = message;
